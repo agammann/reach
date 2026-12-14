@@ -16,6 +16,29 @@ for (const [fault, profile, expected] of [['trap','keyboard','play'], ['unpausab
   const r = await run(new SyntheticGame(fault), profile, 42, [{step:1,note:'observer note'}]);
   assert.equal(r.steps.at(-1)?.checkpoint, expected); assert.equal(r.steps.at(-1)?.passed, false);
 });
+test('a missing checkpoint differs from a failed check even if capture fails', async () => {
+  const game = Object.assign(new SyntheticGame('trap'), {
+    async capture() { throw Error('image unavailable'); },
+  });
+  const blocked = await run(game, 'keyboard', 42);
+  assert.equal(blocked.steps[0].outcome, 'reached');
+  assert.equal(blocked.steps[1].outcome, 'blocked');
+  assert.equal(blocked.steps[1].error, null);
+  assert.match(viewer(blocked), /blocked — the check ran/);
+  assert.doesNotMatch(guide(blocked), /Execution error/);
+  for (const method of ['act', 'at'] as const) {
+    const broken = Object.assign(new SyntheticGame(), {async [method]() { throw Error('fixture unavailable'); }});
+    const report = await run(broken, 'keyboard', 42);
+    const last = report.steps.at(-1)!;
+    assert.equal(last.outcome, 'error');
+    assert.equal(last.error, 'fixture unavailable');
+    for (const text of [guide(report), viewer(report)]) {
+      assert.match(text, /test execution error/);
+      assert.doesNotMatch(text, /blocked/);
+    }
+  }
+  assert.match(guide(blocked), /Screenshot error: Error: image unavailable/);
+});
 test('guide retains observations and explicitly marks missing screenshots', async () => {
   const r = await run(new SyntheticGame(), 'keyboard', 1, [{step:1,note:'manual observation'}]);
   assert.match(guide(r), /manual observation/); assert.match(guide(r), /not captured/); assert.match(guide(r), /not accessibility certification/);

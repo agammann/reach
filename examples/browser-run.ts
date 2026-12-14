@@ -39,9 +39,13 @@ async function main() {
     await writeFile(resolve(output, 'report.json'), JSON.stringify(report, null, 2), {flag: 'wx'});
     await writeFile(resolve(output, 'guide.md'), guide(report), {flag: 'wx'});
     await writeFile(resolve(output, 'index.html'), viewer(report), {flag: 'wx'});
-    const last = report.steps.at(-1);
-    console.log(`${profile} ${fault ?? 'normal'}: ${last?.passed ? 'completed' : 'blocked at ' + last?.checkpoint}; evidence: ${output}`);
-    return last?.passed ? 0 : 1;
+    const last = report.steps.at(-1)!;
+    if (last.outcome === 'error') {
+      console.error(`${profile} ${fault ?? 'normal'}: test execution error at ${last.checkpoint}: ${last.error}; evidence: ${output}`);
+      return 2;
+    }
+    console.log(`${profile} ${fault ?? 'normal'}: ${last.passed ? 'completed' : 'blocked at ' + last.checkpoint}; evidence: ${output}`);
+    return last.passed ? 0 : 1;
   } finally {
     await adapter.close();
   }

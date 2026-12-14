@@ -11,17 +11,43 @@ npm ci
 npx playwright install chromium
 node --test test/*.test.ts
 node --test test/browser.e2e.ts
-node examples/browser-run.ts keyboard
-node examples/browser-run.ts single-action
 ```
 
 Alternatively, if Chrome or Edge is already installed, set `REACH_BROWSER_CHANNEL` to `chrome` or `msedge` before running the browser commands. The default uses Playwright-managed Chromium.
 
-Each completed or blocked journey creates a new directory under `evidence/` and prints its path. Open `index.html` in a browser to inspect the outcomes, notes and screenshots. The directory also contains the JSON report and Markdown guide. Earlier runs are preserved. Set `REACH_EVIDENCE_ROOT` to choose another directory. Files stay local and can contain sensitive content. Inspect them before sharing. Git ignores the default evidence directory.
+Run either sample from the same directory. Look for `completed` and an evidence path in the terminal (exit 0). Open the report there to check all five steps in order.
 
-The browser command exits 0 for a completed journey, 1 for a blocked checkpoint with evidence, and 2 for invalid arguments, observations or setup failures. Use `keyboard` or `single-action`. Omitting the profile selects `keyboard`.
+```sh
+# Enter, Escape, R, Enter
+# keyboard normal: completed — menu → play → pause → recover → finish
+node examples/browser-run.ts keyboard
 
-The sample responds to Enter, Escape and R in the keyboard profile, and individual Space presses in the single-action profile. It never holds a key. To demonstrate detected blocks, run `node examples/browser-run.ts keyboard trap`, `node examples/browser-run.ts keyboard unpausable`, or `node examples/browser-run.ts single-action held-only`. Repeat without the fault argument to see the corrected version. These switches simulate defects in the sample game; they are not a substitute for testing an actual game.
+# Four separate Space presses
+# single-action normal: completed — menu → play → pause → recover → finish
+node examples/browser-run.ts single-action
+```
+
+Each journey that returns a report creates a new directory under `evidence/` and prints its path. Open `index.html` in a browser to inspect the outcomes, notes and screenshots. The directory also contains the JSON report and Markdown guide. Earlier runs are preserved. Set `REACH_EVIDENCE_ROOT` to choose another directory. Files stay local and can contain sensitive content. Inspect them before sharing. Git ignores the default evidence directory.
+
+Read the terminal result and the last step’s `outcome` in `report.json` together.
+
+- **Completed (exit 0)** — every checkpoint was reached.
+- **Blocked (exit 1)** — the check ran and the game did not reach the expected state. Inspect the last screenshot and input.
+- **Test execution error (exit 2)** — the adapter could not deliver input or check the state. Read the error in the report and fix the test before drawing conclusions about the game. Invalid arguments, observations and setup failures also exit 2 and can occur before a report exists.
+
+Screenshot failures appear separately as `captureError` and leave the checkpoint result unchanged.
+
+Use `keyboard` or `single-action`. Omitting the profile selects `keyboard`.
+
+To see a blocked report, try a simulated fault. Each command intentionally exits 1 and stops at the first failed checkpoint. The last screenshot shows the state where the game got stuck.
+
+```sh
+node examples/browser-run.ts keyboard trap           # blocked at play (still in menu)
+node examples/browser-run.ts keyboard unpausable     # blocked at pause (still in play)
+node examples/browser-run.ts single-action held-only # blocked at finish (still in recover)
+```
+
+Repeat without the fault argument to see the corrected journey in a new directory.
 
 For observations, put a JSON array like `[{"step":1,"note":"Focus was difficult to find"}]` in a local file and set `REACH_OBSERVATIONS` to its path. Step indices start at zero. Notes do not override outcomes. The runner stops at the first blocked checkpoint. Seed 42 selects the sample's visual variant. The elapsed time covers input and checkpoint observation, not screenshot capture.
 
