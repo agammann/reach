@@ -2,14 +2,24 @@
 
 Reach records whether a browser game progresses through menu, play, pause, recovery and finish with keyboard or discrete single-action controls. It includes a sample game, a Playwright adapter, per-step screenshots and a local viewer for the outcomes and human observations. Its reports are functional test evidence. Accessibility evaluation also requires intended players, appropriate assistive hardware and usability research.
 
-## Try it
+## Try the example without a browser
 
-Requires Node.js 24 and npm. The browser tests require Playwright's Chromium. From the project root (the committed lockfile pins the package resolution):
+From the project root, run the synthetic example and core tests with **Node.js 24**. Neither needs npm dependencies or a browser.
+
+```sh
+node examples/demo.ts
+node --test test/*.test.ts
+```
+
+Open `example-report.json` and `example-guide.md` in the project root. The example deliberately blocks at `finish` because the simulated game requires a held key and the player uses separate presses. Running the example again overwrites both files.
+
+## Try the browser sample
+
+Browser tests and screenshots require npm, Playwright and Chromium. Run these commands from the project root to install the locked dependencies and test the sample.
 
 ```sh
 npm ci
 npx playwright install chromium
-node --test test/*.test.ts
 node --test test/browser.e2e.ts
 ```
 
