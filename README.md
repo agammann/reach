@@ -11,7 +11,12 @@ node examples/demo.ts
 node --test test/*.test.ts
 ```
 
-Open `example-report.json` and `example-guide.md` in the project root. The example deliberately blocks at `finish` because the simulated game requires a held key and the player uses separate presses. Running the example again overwrites both files.
+Open `example-report.json` and `example-guide.md` in the project root. Running the example again overwrites both files.
+
+**Expected outcomes**
+
+- `menu`, `play`, `pause` and `recover` each show `reached`.
+- `finish` shows `blocked` because the simulated game requires a held key and the player uses separate presses.
 
 ## Try the browser sample
 
