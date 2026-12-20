@@ -43,6 +43,19 @@ test('guide retains observations and explicitly marks missing screenshots', asyn
   const r = await run(new SyntheticGame(), 'keyboard', 1, [{step:1,note:'manual observation'}]);
   assert.match(guide(r), /manual observation/); assert.match(guide(r), /not captured/); assert.match(guide(r), /not accessibility certification/);
 });
+test('observation indices match the numbered checkpoints in both views', async () => {
+  const notes = [{step:0,note:'first'}, {step:1,note:'second'}, {step:4,note:'last'}];
+  const report = await run(new SyntheticGame(), 'keyboard', 1, notes);
+  assert.deepEqual(report.steps.map(s => s.observation), ['first', 'second', '', '', 'last']);
+  for (const text of [guide(report), viewer(report)]) {
+    const sections = text.split(/## |<h2>/);
+    for (const {step, note} of notes) {
+      assert.ok(sections[step + 1].startsWith(`${step + 1}. ${report.steps[step].checkpoint}`));
+      assert.ok(sections[step + 1].includes(`Observation (zero-based step ${step}): ${note}`));
+    }
+  }
+  await assert.rejects(run(new SyntheticGame(), 'keyboard', 1, [{step:5,note:'invalid'}]), /zero-based.*0 to 4/);
+});
 test('rejects invalid inputs', async () => {
   await assert.rejects(run(new SyntheticGame(), 'keyboard', NaN), /seed/);
   await assert.rejects(run(new SyntheticGame(), 'keyboard', 1, [{step:99,note:'x'}]), /observation/);

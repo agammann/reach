@@ -64,7 +64,17 @@ node examples/browser-run.ts single-action held-only # blocked at finish (still 
 
 Repeat without the fault argument to see the corrected journey in a new directory.
 
-For observations, put a JSON array like `[{"step":1,"note":"Focus was difficult to find"}]` in a local file and set `REACH_OBSERVATIONS` to its path. Step indices start at zero. Notes do not override outcomes. The runner stops at the first blocked checkpoint. Seed 42 selects the sample's visual variant. The elapsed time covers input and checkpoint observation, not screenshot capture.
+For observations, put a JSON array like `[{"step":1,"note":"Focus was difficult to find"}]` in a local file and set `REACH_OBSERVATIONS` to its path. The `step` field is a **zero-based index**. The guide and HTML viewer number steps from 1 and show the matching index beside each observation. The example above annotates **2. play**.
+
+| Displayed step | JSON `step` | Screenshot |
+| --- | --- | --- |
+| 1. menu | 0 | `step-0.png` |
+| 2. play | 1 | `step-1.png` |
+| 3. pause | 2 | `step-2.png` |
+| 4. recover | 3 | `step-3.png` |
+| 5. finish | 4 | `step-4.png` |
+
+Notes do not override outcomes. The runner stops at the first blocked checkpoint. Seed 42 selects the sample's visual variant. The elapsed time covers input and checkpoint observation, not screenshot capture.
 
 ## Integrating a game
 

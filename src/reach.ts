@@ -8,6 +8,7 @@ export interface Adapter {
   at(checkpoint: Checkpoint): Promise<boolean>;
   capture?(step: number): Promise<string | null>;
 }
+/** step is the zero-based index in the journey and report.steps. */
 export interface Observation { step: number; note: string; }
 export interface Evidence { checkpoint: Checkpoint; action: Action | null; passed: boolean; outcome: 'reached' | 'blocked' | 'error'; captureError: string | null; elapsedMs: number; screenshot: string | null; observation: string; error: string | null; }
 export interface Report { seed: number; profile: Profile; steps: Evidence[]; }
@@ -19,7 +20,7 @@ export function validateObservations(observations: unknown): asserts observation
     !observation || typeof observation !== 'object' || !Number.isInteger(observation.step) ||
     observation.step < 0 || observation.step >= journey.length || typeof observation.note !== 'string'
   )) {
-    throw new Error('observations must be an array of notes with step numbers from 0 to 4');
+    throw new Error(`observations must be an array of notes with a zero-based step index from 0 to ${journey.length - 1} (0 = menu, 1 = play, 4 = finish)`);
   }
 }
 
@@ -59,7 +60,7 @@ export function guide(report: Report): string {
       `## ${i + 1}. ${s.checkpoint} — ${describeStep(s)}`,
       `Action: ${s.action ?? 'initial state'}; elapsed: ${s.elapsedMs} ms`,
       `Screenshot: ${clean(s.screenshot ?? 'not captured')}`,
-      `Observation: ${clean(s.observation || 'none recorded')}`,
+      `Observation (zero-based step ${i}): ${clean(s.observation || 'none recorded')}`,
       ...(s.error != null ? [`Execution error: ${clean(s.error)}`] : []),
       ...(s.captureError != null ? [`Screenshot error: ${clean(s.captureError)}`] : []),
       '',
