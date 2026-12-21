@@ -20,7 +20,7 @@ Open `example-report.json` and `example-guide.md` in the project root. Running t
 **Expected outcomes**
 
 - `menu`, `play`, `pause` and `recover` each show `reached`.
-- `finish` shows `blocked` because the simulated game requires a held key and the player uses separate presses.
+- `finish` shows `blocked` because the `held-only` fault prevents the single-action profile from leaving `recover`. The example does not measure how long a key is held.
 
 ## Try the browser sample
 
