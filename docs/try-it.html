@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reach · Input journey</title>
+<style>
+* { box-sizing:border-box }
+:root { color-scheme:dark; --gold:#ffdd80; --line:#36465b; --muted:#b7c5d4; --ink:#101b29; --coral:#ff9e8c }
+body { margin:auto; padding:0 5%; max-width:1140px; background:#0e1825; color:#f5f8fc; font:16px/1.5 system-ui,sans-serif; font-variant-numeric:tabular-nums }
+header,.brand,nav,.top,.controls,.stage,.toggle,.switch,.keyline,.heading,footer { display:flex; align-items:center; gap:16px }
+header,.top,.stage,.controls,.heading,footer { justify-content:space-between }
+header { height:78px; border-bottom:1px solid var(--line) }
+.brand { font-size:26px; font-weight:800; letter-spacing:-.05em; gap:9px }
+nav { gap:25px }
+a { color:inherit; font-size:14px; text-decoration:underline; text-underline-offset:5px; text-decoration-color:#697c94 }
+a:hover { color:var(--gold) }
+h1,h2,p,ol { margin:0 }
+h1 { font-size:clamp(30px,4vw,44px); letter-spacing:-.05em; line-height:1.15 }
+.top { margin:32px 0 24px }
+p,footer,.heading,th { color:var(--muted) }
+.top p { margin-top:7px }
+button,label,input { cursor:pointer; touch-action:manipulation }
+button { font:inherit; font-weight:620; color:inherit; background:none; border:1px solid #55697e; padding:9px 18px; border-radius:8px }
+button:hover { border-color:var(--gold) }
+:focus-visible { outline:3px solid #88e9ff; outline-offset:5px }
+.controls { flex-wrap:wrap; margin-bottom:14px }
+.switch { gap:3px; border:1px solid var(--line); background:#0a131f; padding:4px; border-radius:11px }
+.switch button { border-color:transparent; color:var(--muted); padding:7px 18px }
+.switch button:hover { color:white }
+.switch [aria-pressed=true] { color:white; background:#304257; border-color:#516276 }
+.toggle { gap:10px; font-weight:560; padding:8px 0 }
+input { appearance:none; width:46px; height:26px; border-radius:20px; background:#516276; border:1px solid #8695a6; margin:0 }
+input:before { display:block; content:""; background:white; width:18px; height:18px; margin:3px; border-radius:50% }
+input:checked { background:var(--gold); border-color:var(--gold) }
+input:checked:before { margin-left:23px; background:var(--ink) }
+#setting { color:var(--gold); font: bold 14px monospace; min-width:3ch }
+.panel { background:#19293c; border:1px solid #405169; border-radius:18px; overflow:hidden }
+.stage { padding:32px 40px; min-height:245px; background:radial-gradient(#91afcb20 .9px, transparent 1px) 0 0 / 15px 15px,linear-gradient(110deg,#21364d,#162538) }
+.eyebrow,.heading,th,.meter,td:last-child { font:600 14px/1.5 ui-monospace,monospace; letter-spacing:.04em }
+.eyebrow { color:var(--gold); text-transform:uppercase; letter-spacing:.1em }
+#state { font-size:clamp(56px,7vw,86px); font-weight:720; line-height:1.1; letter-spacing:-.06em; margin:3px 0 10px }
+#feedback { max-width:445px; color:#e4ebf5 }
+.pad { flex:none; width:36%; text-align:center }
+#key { width:100%; padding:18px; border:2px solid #ffedbd; border-radius:16px; background:linear-gradient(#ffe6a5,#ffda77); color:var(--ink); box-shadow:0 7px #c99534,0 11px 0 4px #0a1524,0 16px 22px #09121c75; font-size:29px; font-weight:780; letter-spacing:-.04em }
+#key:hover { background:#ffebba }
+#key:active,#key.down { transform:translateY(5px); box-shadow:0 2px #c99534,0 6px 0 4px #0a1524 }
+.keyline { justify-content:center; gap:9px; margin-top:4px; font-size:16px; font-weight:600; letter-spacing:0 }
+kbd { min-width:52px; padding:1px 8px; border:1px solid #6f5726; border-bottom-width:3px; border-radius:6px; font:600 14px/1.45 ui-monospace,monospace }
+#key[aria-disabled=true] { background:#304357; color:white; cursor:default; box-shadow:none; border-color:#6b8099; transform:none }
+[aria-disabled=true] .keyline { color:var(--muted) }
+[aria-disabled=true] kbd { border:0 }
+.meter { display:flex; justify-content:space-between; list-style:none; padding:23px 0 22px; border-top:1px solid var(--line) }
+li { width:20%; text-align:center; color:var(--muted); position:relative; isolation:isolate }
+li:before,li:after { content:""; position:absolute; top:16px; width:50%; height:2px; background:#526378; z-index:-1 }
+li:before { left:0 }
+li:after { right:0 }
+li:first-child:before,li:last-child:after { display:none }
+li b { display:block; width:34px; line-height:30px; margin:0 auto 7px; border:2px solid #6f8198; background:#19293c; border-radius:50% }
+.reached { color:var(--gold) }
+.reached:before,.reached + .reached:before,.reached:has(+ .reached):after,.reached b { background:var(--gold) }
+.reached b { border-color:var(--gold); color:#101b29 }
+[aria-current=step] b { box-shadow:0 0 0 4px #19293c,0 0 0 6px var(--gold) }
+.blocked,.fault #outcome { color:var(--coral) }
+.blocked b { border-color:currentColor }
+#hint { font-size:14px; margin:12px 0 21px }
+.heading { margin-bottom:8px }
+h2 { color:#fff; font:700 20px system-ui,sans-serif; letter-spacing:-.025em }
+table { width:100%; border-collapse:collapse; text-align:left; table-layout:fixed }
+th,td { padding:8px 12px; border-bottom:1px solid var(--line); overflow-wrap:anywhere }
+th { background:#19293c }
+td:last-child,th:last-child { text-align:right }
+footer { margin:18px 0 32px; font-size:14px }
+footer a { white-space:nowrap }
+@media(max-width:730px) {
+  body { padding:0 4% }
+  header { height:60px }
+  nav { gap:15px }
+  .top { margin:21px 0 16px; gap:8px }
+  .controls { gap:5px; margin-bottom:7px }
+  .switch { width:100% }
+  .switch button { flex:1; padding:8px 2px }
+  button { font-size:14px; padding:9px 12px }
+  .toggle { font-size:15px }
+  .stage { flex-direction:column; text-align:center; padding:18px 16px 28px; gap:14px }
+  #state { font-size:52px; margin-bottom:5px }
+  .pad { width:90% }
+  #key { font-size:24px; padding:10px }
+  .meter { padding:17px 0 14px; letter-spacing:-.035em }
+  .meter b { margin-bottom:8px }
+  th,td { padding:8px 3px; font-size:14px; letter-spacing:-.02em }
+  th:first-child,td:first-child { width:21% }
+  footer { display:block }
+  footer a { display:inline-block; margin-top:9px }
+}
+@media(forced-colors:active) {
+  input { appearance:auto }
+  input:before { display:none }
+  [aria-pressed=true],[aria-current=step] { outline:2px solid Highlight }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+      <g fill="none" stroke="#ffdd80" stroke-width="4" stroke-linecap="round">
+        <path d="M3 18v4m7-12v16m7-22v26m7-20v16m7-12v6"/>
+      </g>
+    </svg>Reach
+  </div>
+  <nav><a href="https://github.com/agammann/reach/blob/97403caed51a7a831fc483eafc54f968d006b839/test/browser.e2e.ts">Browser tests</a><a href="https://github.com/agammann/reach">GitHub</a></nav>
+</header>
+<main>
+  <div class="top">
+    <div><h1>Input journey</h1><p>Test four separate presses.</p></div>
+    <button id="reset">Reset</button>
+  </div>
+  <div class="controls">
+    <div class="switch" role="group" aria-label="Input profile">
+      <button aria-pressed="true">Single action</button>
+      <button aria-pressed="false">Keyboard</button>
+    </div>
+    <label class="toggle"><input id="bug" type="checkbox" role="switch">Held-only fault <span aria-hidden="true" id="setting">OFF</span></label>
+  </div>
+  <section class="panel" aria-label="Journey controls">
+    <div class="stage">
+      <div aria-live="polite" aria-atomic="true">
+        <div class="eyebrow" id="outcome"></div>
+        <div id="state"></div>
+        <p id="feedback"></p>
+      </div>
+      <div class="pad">
+        <button id="key" aria-describedby="hint">
+          <span id="action"></span>
+          <span class="keyline"><kbd id="cap"></kbd><span id="tap">or tap</span></span>
+        </button>
+      </div>
+    </div>
+    <ol class="meter" aria-label="Checkpoints"></ol>
+  </section>
+  <p id="hint"></p>
+  <div class="heading"><h2>Input log</h2><span id="count"></span></div>
+  <table aria-label="Observed checkpoints">
+    <thead><tr><th>Input</th><th>Expected</th><th>Observed</th><th>Outcome</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</main>
+<footer>
+  <p>Local simulation of Reach’s fictional sample. Functional evidence alone cannot establish accessibility. No screenshots or data are saved.</p>
+  <a href="https://github.com/agammann/reach/blob/97403caed51a7a831fc483eafc54f968d006b839/examples/synthetic.ts">Sample logic</a>
+</footer>
+<script>
+const get = id => document.getElementById(id);
+const pad = get('key');
+const bug = get('bug');
+const profiles = document.querySelectorAll('.switch button');
+const log = document.querySelector('tbody');
+// Journey from src/reach.ts and discrete inputs from src/playwright-adapter.ts.
+const checkpoints = ['menu','play','pause','recover','finish'];
+const actions = ['Start','Pause','Recover','Finish'];
+const keys = ['Enter','Escape','r','Enter'];
+const nodes = checkpoints.map((name,i) => {
+  const node = document.createElement('li');
+  const number = document.createElement('b');
+  number.textContent = i + 1;
+  node.append(number,name);
+  document.querySelector('ol').append(node);
+  return node;
+});
+let single = true;
+let index, blocked;
+const expectedKey = () => single ? ' ' : keys[index];
+const keyName = key => key === ' ' ? 'Space' : key;
+function addRow(input, expected) {
+  const row = log.insertRow();
+  for (const text of [input,expected,checkpoints[index],blocked ? 'blocked' : 'reached']) {
+    row.insertCell().textContent = text;
+  }
+  row.lastElementChild.className = blocked ? 'blocked' : 'reached';
+}
+function render() {
+  const done = index === 4 || blocked;
+  document.body.classList.toggle('fault',blocked);
+  get('setting').textContent = bug.checked ? 'ON' : 'OFF';
+  get('state').textContent = checkpoints[index];
+  get('outcome').textContent = blocked ? 'Finish blocked' : done ? 'Journey complete' :
+    'Reached · ' + (index + 1) + ' of 5';
+  get('feedback').textContent = blocked ?
+    'Press 4 left the path at recover. Turn off the fault to try a new run.' :
+    done ? 'All five checkpoints reached in four presses.' :
+    ['Start the path.','Pause before continuing.','Recover from the pause.','Finish the path.'][index];
+  get('count').textContent = (index + Number(blocked)) + ' / 4 presses';
+  get('action').textContent = done ? (blocked ? 'Blocked' : 'Finished') : actions[index];
+  get('cap').textContent = done ? 'Run ended' : keyName(expectedKey());
+  get('tap').hidden = done;
+  pad.setAttribute('aria-disabled',done);
+  nodes.forEach((node,i) => {
+    node.className = i <= index ? 'reached' : blocked ? 'blocked' : '';
+    if (i === index) node.setAttribute('aria-current','step');
+    else node.removeAttribute('aria-current');
+  });
+  get('hint').textContent = (done ? 'Reset for the original run.' : single ?
+    'Focus the gold button and press Space once per step, or tap it.' :
+    'Focus the gold button and use Enter, Escape, r, Enter. Taps simulate each key.') +
+    (bug.checked ? ' The fault affects only the single-action profile.' : '') +
+    ' Changing settings restarts the test.';
+}
+function begin() {
+  index = 0;
+  blocked = false;
+  profiles.forEach((button,i) => button.setAttribute('aria-pressed',i === Number(!single)));
+  log.replaceChildren();
+  addRow('Initial','menu');
+  render();
+}
+// The synthetic fixture never advances past recover on this fault.
+// End the check on the first mismatch, even if the visitor presses again.
+function press(input) {
+  if (blocked || index === 4) return;
+  const expected = checkpoints[index + 1];
+  blocked = expected === 'finish' && single && bug.checked;
+  if (!blocked) index++;
+  addRow(input,expected);
+  render();
+}
+// Only the focused pad listens. Leave shortcuts, tabbing and page scrolling elsewhere alone.
+pad.onkeydown = event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing) {
+    if (event.key === 'Enter' || event.key === ' ') event.preventDefault();
+    return;
+  }
+  if (event.key !== expectedKey() && ![' ','Enter'].includes(event.key)) return;
+  event.preventDefault();
+  if (event.repeat || event.key !== expectedKey()) return;
+  pad.classList.add('down');
+  press(keyName(event.key));
+};
+pad.onkeyup = pad.onblur = () => pad.classList.remove('down');
+pad.onclick = event => {
+  if (index < 4) press((event.detail ? 'Tap' : 'Button') + ' · ' + keyName(expectedKey()));
+};
+profiles.forEach((button,i) => button.onclick = () => {
+  if (single !== (i === 0)) {
+    single = i === 0;
+    begin();
+  }
+});
+bug.onchange = begin;
+get('reset').onclick = () => {
+  single = true;
+  bug.checked = false;
+  begin();
+};
+begin();
+</script>
+</body>
+</html>
+<!--
+MIT License
+
+Copyright (c) 2026 Reach contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+-->

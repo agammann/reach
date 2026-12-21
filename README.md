@@ -2,6 +2,8 @@
 
 Reach records whether a browser game progresses through menu, play, pause, recovery and finish with keyboard or discrete single-action controls. It includes a sample game, a Playwright adapter, per-step screenshots and a local viewer for the outcomes and human observations. Its reports are functional test evidence. Accessibility evaluation also requires intended players, appropriate assistive hardware and usability research.
 
+**[Try the four-key accessibility check](https://project-demos.alx21.chatgpt.site/reach/)** · [Demo source](https://github.com/agammann/reach/blob/main/docs/try-it.html)
+
 Four separate presses of **Space** take the player to `finish` in the [working browser example](test/browser.e2e.ts#L13-L25). With the simulated `held-only` fault the player reaches `recover` and **cannot finish**.
 
 ## Try the example without a browser
