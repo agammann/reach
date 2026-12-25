@@ -153,6 +153,11 @@ footer a { white-space:nowrap }
 <script>
 const get = id => document.getElementById(id);
 const pad = get('key');
+const additionalFault=document.createElement('label');
+additionalFault.textContent='Additional simulated fault ';
+const extra=document.createElement('select');extra.id='extra-fault';
+for(const [value,text] of [['none','None'],['pause','Pause control fails']])extra.add(new Option(text,value));
+additionalFault.append(extra);get('bug').closest('label').after(additionalFault);
 const bug = get('bug');
 const profiles = document.querySelectorAll('.switch button');
 const log = document.querySelector('tbody');
@@ -184,10 +189,10 @@ function render() {
   document.body.classList.toggle('fault',blocked);
   get('setting').textContent = bug.checked ? 'ON' : 'OFF';
   get('state').textContent = checkpoints[index];
-  get('outcome').textContent = blocked ? 'Finish blocked' : done ? 'Journey complete' :
+  get('outcome').textContent = blocked ? (index===3?'Finish blocked':'Pause blocked') : done ? 'Journey complete' :
     'Reached · ' + (index + 1) + ' of 5';
   get('feedback').textContent = blocked ?
-    'Press 4 left the path at recover. Turn off the fault to try a new run.' :
+    (index===3?'Press 4 left the path at recover.':'Pause input did not advance the journey.') + ' Turn off the fault to try a new run.' :
     done ? 'All five checkpoints reached in four presses.' :
     ['Start the path.','Pause before continuing.','Recover from the pause.','Finish the path.'][index];
   get('count').textContent = (index + Number(blocked)) + ' / 4 presses';
@@ -219,7 +224,7 @@ function begin() {
 function press(input) {
   if (blocked || index === 4) return;
   const expected = checkpoints[index + 1];
-  blocked = expected === 'finish' && single && bug.checked;
+  blocked = (expected === 'finish' && single && bug.checked) || (expected === 'pause' && extra.value==='pause');
   if (!blocked) index++;
   addRow(input,expected);
   render();
@@ -247,9 +252,11 @@ profiles.forEach((button,i) => button.onclick = () => {
   }
 });
 bug.onchange = begin;
+extra.onchange=begin;
 get('reset').onclick = () => {
   single = true;
   bug.checked = false;
+  extra.value='none';
   begin();
 };
 begin();
