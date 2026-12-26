@@ -5,6 +5,7 @@ import {access, mkdtemp, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {run, guide} from '../src/reach.ts';
+import {BrowserAdapter} from '../src/playwright-adapter.ts';
 import {SyntheticGame} from '../examples/synthetic.ts';
 import {viewer} from '../src/viewer.ts';
 
@@ -59,6 +60,23 @@ test('observation indices match the numbered checkpoints in both views', async (
 test('rejects invalid inputs', async () => {
   await assert.rejects(run(new SyntheticGame(), 'keyboard', NaN), /seed/);
   await assert.rejects(run(new SyntheticGame(), 'keyboard', 1, [{step:99,note:'x'}]), /observation/);
+});
+test('failed browser setup releases the browser and preserves the error', async () => {
+  const error = new Error('sample page unavailable');
+  let closes = 0;
+  const chromium = {
+    async launch() {
+      return {
+        async newPage() { return {async goto() { throw error; }}; },
+        async close() { closes++; },
+      };
+    },
+  };
+  const adapter = new BrowserAdapter({chromium, gamePath: 'examples/game.html', evidenceDir: tmpdir(), profile: 'keyboard'});
+  await assert.rejects(adapter.reset(42), error);
+  assert.equal(closes, 1);
+  await adapter.close();
+  assert.equal(closes, 1);
 });
 test('invalid CLI profiles and observations leave no evidence directory', async () => {
   const root = await mkdtemp(join(tmpdir(), 'reach-invalid-'));

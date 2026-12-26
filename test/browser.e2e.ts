@@ -28,6 +28,25 @@ for (const [profile, fault, expected] of [['keyboard',undefined,'finish'],['sing
   });
 }
 
+test('resetting a browser adapter releases its previous browser', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'reach-reset-'));
+  const adapter = new BrowserAdapter({chromium, gamePath: 'examples/game.html', evidenceDir: directory, profile: 'keyboard'});
+  try {
+    await adapter.reset(1);
+    const first = adapter.browser;
+    try {
+      await adapter.reset(2);
+      assert.equal(first.isConnected(), false);
+      assert.equal(await adapter.at('menu'), true);
+    } finally {
+      await first.close();
+    }
+  } finally {
+    await adapter.close();
+    await rm(directory, {recursive: true, force: true});
+  }
+});
+
 test('a blocked CLI journey preserves evidence and returns exit 1', async () => {
   const root = await mkdtemp(join(tmpdir(), 'reach-blocked-'));
   const exec = promisify(execFile);

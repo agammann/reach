@@ -84,7 +84,9 @@ Notes do not override outcomes. The runner stops at the first blocked checkpoint
 
 The browser adapter in `src/playwright-adapter.ts` demonstrates Playwright input and screenshots for the sample game's `data-checkpoint` attribute. Implement `Adapter` in `src/reach.ts` for another game: reset with a seed, deliver actions, observe the named checkpoints and capture evidence. The game must expose trustworthy semantic checkpoints and the adapter must supply deterministic setup, appropriate timeouts and input mappings. The bundled adapter is specific to the sample, has immediate checks and is not a general game recorder. Screenshots are optional in the core contract; capture failures are recorded separately and do not change a checkpoint outcome.
 
-The browser suite exercises both profiles and three intentionally blocked sample journeys. The shipped adapter covers the bundled sample and checks immediate transitions. Other games need their own adapter and verification, including any asynchronous transitions and evaluation with intended players.
+If you reuse a `BrowserAdapter`, each run closes the previous browser and opens a fresh one. Call `await adapter.close()` in a `finally` block after the last run, as in the [browser example](examples/browser-run.ts). Use a new evidence directory for each journey to preserve earlier screenshots.
+
+The browser suite exercises both profiles and three intentionally blocked sample journeys. Other games need their own adapter and verification, including any asynchronous transitions and evaluation with intended players.
 
 ## Context
 
