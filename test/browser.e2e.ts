@@ -28,6 +28,33 @@ for (const [profile, fault, expected] of [['keyboard',undefined,'finish'],['sing
   });
 }
 
+test('holding Enter on the focused Start button stops at play', async () => {
+  const browser = await chromium.launch({headless:true, ...(process.env.REACH_BROWSER_CHANNEL ? {channel:process.env.REACH_BROWSER_CHANNEL} : {})});
+  try {
+    const page = await browser.newPage();
+    await page.goto(pathToFileURL(resolve('examples/game.html')).href + '?profile=keyboard');
+    const checkpoint = () => page.locator('body').getAttribute('data-checkpoint');
+    await page.getByRole('button', {name:'Start'}).focus();
+    assert.equal(await checkpoint(), 'menu');
+    await page.keyboard.down('Enter');
+    assert.equal(await checkpoint(), 'play');
+    for (let repeat = 0; repeat < 3; repeat++) {
+      await page.keyboard.down('Enter');
+      assert.equal(await checkpoint(), 'play');
+    }
+    await page.keyboard.up('Enter');
+    assert.equal(await checkpoint(), 'play');
+    await page.keyboard.press('Escape');
+    assert.equal(await checkpoint(), 'pause');
+    await page.keyboard.press('r');
+    assert.equal(await checkpoint(), 'recover');
+    await page.keyboard.press('Enter');
+    assert.equal(await checkpoint(), 'finish');
+  } finally {
+    await browser.close();
+  }
+});
+
 test('the demo marks only the failed checkpoint and leaves later steps untested', async () => {
   const browser = await chromium.launch({headless:true, ...(process.env.REACH_BROWSER_CHANNEL ? {channel:process.env.REACH_BROWSER_CHANNEL} : {})});
   try {
