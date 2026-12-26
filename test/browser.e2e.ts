@@ -28,6 +28,29 @@ for (const [profile, fault, expected] of [['keyboard',undefined,'finish'],['sing
   });
 }
 
+test('the demo marks only the failed checkpoint and leaves later steps untested', async () => {
+  const browser = await chromium.launch({headless:true, ...(process.env.REACH_BROWSER_CHANNEL ? {channel:process.env.REACH_BROWSER_CHANNEL} : {})});
+  try {
+    const page = await browser.newPage({viewport: {width: 360, height: 800}});
+    await page.goto(pathToFileURL(resolve('docs/try-it.html')).href);
+    await page.getByLabel('Additional simulated fault').selectOption('pause');
+    const key = page.locator('#key');
+    await key.press('Space');
+    await key.press('Space');
+    await key.press('Space');
+    assert.equal(await page.locator('tbody tr').count(), 3);
+    assert.equal(await page.locator('.meter li.blocked').count(), 1);
+    assert.equal(await page.locator('.meter li.blocked').getAttribute('aria-label'), 'pause, blocked');
+    assert.equal(await page.locator('.meter li[aria-label$="not tested"]').count(), 2);
+    await page.getByRole('button', {name:'Reset'}).click();
+    for (let step = 0; step < 4; step++) await key.press('Space');
+    assert.equal(await page.locator('.meter li.reached').count(), 5);
+    assert.equal(await page.locator('.meter li.blocked').count(), 0);
+  } finally {
+    await browser.close();
+  }
+});
+
 test('resetting a browser adapter releases its previous browser', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'reach-reset-'));
   const adapter = new BrowserAdapter({chromium, gamePath: 'examples/game.html', evidenceDir: directory, profile: 'keyboard'});

@@ -30,6 +30,8 @@ button:hover { border-color:var(--gold) }
 .switch button:hover { color:white }
 .switch [aria-pressed=true] { color:white; background:#304257; border-color:#516276 }
 .toggle { gap:10px; font-weight:560; padding:8px 0 }
+.pause-fault { display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px }
+.pause-fault select { min-height:42px; padding:6px 8px; font:inherit; color:inherit; background:#19293c; border:1px solid #6f8198; border-radius:8px; cursor:pointer }
 input { appearance:none; width:46px; height:26px; border-radius:20px; background:#516276; border:1px solid #8695a6; margin:0 }
 input:before { display:block; content:""; background:white; width:18px; height:18px; margin:3px; border-radius:50% }
 input:checked { background:var(--gold); border-color:var(--gold) }
@@ -82,6 +84,8 @@ footer a { white-space:nowrap }
   .switch button { flex:1; padding:8px 2px }
   button { font-size:14px; padding:9px 12px }
   .toggle { font-size:15px }
+  .pause-fault { width:100%; justify-content:space-between; margin-bottom:8px }
+  .pause-fault select { flex:1 }
   .stage { flex-direction:column; text-align:center; padding:18px 16px 28px; gap:14px }
   #state { font-size:52px; margin-bottom:5px }
   .pad { width:90% }
@@ -122,6 +126,12 @@ footer a { white-space:nowrap }
       <button aria-pressed="false">Keyboard</button>
     </div>
     <label class="toggle"><input id="bug" type="checkbox" role="switch">Held-only fault <span aria-hidden="true" id="setting">OFF</span></label>
+    <label class="pause-fault">Additional simulated fault
+      <select id="extra-fault">
+        <option value="none">None</option>
+        <option value="pause">Pause control fails</option>
+      </select>
+    </label>
   </div>
   <section class="panel" aria-label="Journey controls">
     <div class="stage">
@@ -153,11 +163,7 @@ footer a { white-space:nowrap }
 <script>
 const get = id => document.getElementById(id);
 const pad = get('key');
-const additionalFault=document.createElement('label');
-additionalFault.textContent='Additional simulated fault ';
-const extra=document.createElement('select');extra.id='extra-fault';
-for(const [value,text] of [['none','None'],['pause','Pause control fails']])extra.add(new Option(text,value));
-additionalFault.append(extra);get('bug').closest('label').after(additionalFault);
+const extra = get('extra-fault');
 const bug = get('bug');
 const profiles = document.querySelectorAll('.switch button');
 const log = document.querySelector('tbody');
@@ -192,7 +198,8 @@ function render() {
   get('outcome').textContent = blocked ? (index===3?'Finish blocked':'Pause blocked') : done ? 'Journey complete' :
     'Reached · ' + (index + 1) + ' of 5';
   get('feedback').textContent = blocked ?
-    (index===3?'Press 4 left the path at recover.':'Pause input did not advance the journey.') + ' Turn off the fault to try a new run.' :
+    (index === 3 ? 'Press 4 stopped at recover. Turn off the held-only fault to retry.' :
+      'Press 2 stopped at play. Recover and finish were not tested. Choose None to retry.') :
     done ? 'All five checkpoints reached in four presses.' :
     ['Start the path.','Pause before continuing.','Recover from the pause.','Finish the path.'][index];
   get('count').textContent = (index + Number(blocked)) + ' / 4 presses';
@@ -201,14 +208,15 @@ function render() {
   get('tap').hidden = done;
   pad.setAttribute('aria-disabled',done);
   nodes.forEach((node,i) => {
-    node.className = i <= index ? 'reached' : blocked ? 'blocked' : '';
+    node.className = i <= index ? 'reached' : blocked && i === index + 1 ? 'blocked' : '';
+    node.setAttribute('aria-label', checkpoints[i] + ', ' + (node.className || 'not tested'));
     if (i === index) node.setAttribute('aria-current','step');
     else node.removeAttribute('aria-current');
   });
   get('hint').textContent = (done ? 'Reset for the original run.' : single ?
     'Focus the gold button and press Space once per step, or tap it.' :
     'Focus the gold button and use Enter, Escape, r, Enter. Taps simulate each key.') +
-    (bug.checked ? ' The fault affects only the single-action profile.' : '') +
+    (bug.checked ? ' The held-only fault affects only the single-action profile.' : '') +
     ' Changing settings restarts the test.';
 }
 function begin() {

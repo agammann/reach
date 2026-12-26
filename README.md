@@ -6,6 +6,8 @@ Reach records whether a browser game progresses through menu, play, pause, recov
 
 Four separate presses of **Space** take the player to `finish` in the [working browser example](test/browser.e2e.ts#L13-L25). With the simulated `held-only` fault the player reaches `recover` and **cannot finish**.
 
+In the online demo, choose **Pause control fails**, focus the gold button and press **Space** twice. The player stays at `play`. Only `pause` is blocked. The test stops before trying `recover` or `finish`. Choose **Reset** for a clean run.
+
 ## Try the example without a browser
 
 From the project root, run the synthetic example and core tests with **Node.js 24**. Neither needs npm dependencies or a browser.
